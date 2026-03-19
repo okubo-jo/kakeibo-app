@@ -111,9 +111,14 @@ for col in columns:
     tree.heading(col, text=col)
     tree.column(col, width=120, anchor="center")
 
+scrollbar = ttk.Scrollbar(root, orient="vertical", command=tree.yview)
+
+tree.configure(yscrollcommand=scrollbar.set)
+
+scrollbar.pack(side="right", fill="y")
 tree.pack(fill=tk.BOTH, expand=True)
 
-tk.Button(root, text="選択データ削除", command=delete_data).pack(pady=5)
+tk.Button(root, text="削除", command=delete_data).pack(pady=5)
 
 total_label = tk.Label(root, text="")
 total_label.pack(pady=10)
