@@ -58,6 +58,32 @@ def update_total():
         text=f"収入合計: {income} 円   支出合計: {expense} 円   残高: {income-expense} 円"
     )
 
+def delete_data():
+    selected = tree.selection()
+
+    if not selected:
+        messagebox.showwarning("警告", "削除するデータを選択してください")
+        return
+
+    item = tree.item(selected[0])
+    values = item["values"]
+
+    rows = []
+    with open(FILENAME, "r", encoding="utf-8") as f:
+        reader = csv.reader(f)
+        header = next(reader)
+        for row in reader:
+            if row != [str(v) for v in values]:
+                rows.append(row)
+
+    with open(FILENAME, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(header)
+        writer.writerows(rows)
+
+    update_list()
+    update_total()
+
 init_file()
 
 root = tk.Tk()
@@ -86,6 +112,8 @@ for col in columns:
     tree.column(col, width=120, anchor="center")
 
 tree.pack(fill=tk.BOTH, expand=True)
+
+tk.Button(root, text="選択データ削除", command=delete_data).pack(pady=5)
 
 total_label = tk.Label(root, text="")
 total_label.pack(pady=10)
