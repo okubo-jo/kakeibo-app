@@ -84,6 +84,60 @@ def delete_data():
     update_list()
     update_total()
 
+def edit_data(event):
+    global selected_item
+
+    selected = tree.selection()
+    if not selected:
+        return
+
+    selected_item = selected[0]
+    values = tree.item(selected_item, "values")
+
+    amount_entry.delete(0, tk.END)
+    amount_entry.insert(0, values[2])
+
+    content_entry.delete(0, tk.END)
+    content_entry.insert(0, values[3])
+
+selected_item = None
+
+def update_data():
+    global selected_item
+
+    if selected_item is None:
+        messagebox.showwarning("警告", "編集するデータを選択してください")
+        return
+
+    amount = amount_entry.get()
+    content = content_entry.get()
+
+    if not amount.isdigit():
+        messagebox.showerror("エラー", "金額は数字で入力してください")
+        return
+
+    item_values = tree.item(selected_item, "values")
+    date = item_values[0]
+    kind = item_values[1]
+
+    tree.item(selected_item, values=(date, kind, amount, content))
+
+    rows = []
+    for item in tree.get_children():
+        rows.append(tree.item(item)["values"])
+
+    with open(FILENAME, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["日付", "種別", "金額", "内容"])
+        writer.writerows(rows)
+
+    amount_entry.delete(0, tk.END)
+    content_entry.delete(0, tk.END)
+
+    selected_item = None
+
+    update_total()
+
 init_file()
 
 root = tk.Tk()
@@ -103,6 +157,7 @@ content_entry.grid(row=0, column=3, padx=5)
 
 tk.Button(frame, text="収入追加", width=12, command=lambda: add_data("収入")).grid(row=0, column=4, padx=5)
 tk.Button(frame, text="支出追加", width=12, command=lambda: add_data("支出")).grid(row=0, column=5, padx=5)
+tk.Button(frame, text="更新", width=10, command=update_data).grid(row=0, column=6, padx=5)
 
 columns = ("日付", "種別", "金額", "内容")
 tree = ttk.Treeview(root, columns=columns, show="headings", height=15)
@@ -117,6 +172,7 @@ tree.configure(yscrollcommand=scrollbar.set)
 
 scrollbar.pack(side="right", fill="y")
 tree.pack(fill=tk.BOTH, expand=True)
+tree.bind("<Double-1>", edit_data)
 
 tk.Button(root, text="削除", command=delete_data).pack(pady=5)
 
