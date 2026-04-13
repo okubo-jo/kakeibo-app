@@ -12,32 +12,57 @@ def init_file():
             writer = csv.writer(f)
             writer.writerow(["日付", "種別", "金額", "内容"])
 
-def add_data(kind):
+# 家計簿に新しいデータ（収入・支出）を追加する
+
+def add_data(kind): #kindは収入や支出などの種類を表す
+    
+    # amountは「額」のこと 
+    # amount_entryは金額の入力欄
+    # content(コンテンツ)は「中身」や「内容」のこと
+    # content_entryは内容（メモ）の入力欄
     amount = amount_entry.get()
     content = content_entry.get()
 
+    # isdigit()は文字列がすべて数字で入力されているかを判定するメソッド
+    # 数字でなければエラーを表示して処理を中断させる
     if not amount.isdigit():
         messagebox.showerror("エラー", "金額は数字で入力してください")
         return
 
+    #現在の日付を取得する
+    #「strftime」とは日付や時刻データを指定したフォーマット（形式）の文字列に変換する関数
+    #%Yが年、%mが月、%dが日
     date = datetime.now().strftime("%Y-%m-%d")
 
+    #open(..., "a")はデータを後ろに追加する
+    #csv.writer(f)でCSV形式で書き込む準備をする
+    #writer.writerow([...])で1行データを書き込む
     with open(FILENAME, "a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow([date, kind, amount, content])
 
+    #次に入力しやすいように、入力欄を空（削除）する
     amount_entry.delete(0, tk.END)
     content_entry.delete(0, tk.END)
 
+    #データを追加した後に画面を最新状態にするために、一覧表示と合計金額を更新する
     update_list()
     update_total()
 
 def update_list():
+    #treeは「表(Treeview)」のこと
+    #get_children()で表の中にあるすべての行を取得する
+    #delete(*)で行を全て削除する
     tree.delete(*tree.get_children())
 
+    #"r"は読み込みモード(read)のこと
+    #CSVファイルを読み込みモードで開く
+    #next(reader)で一行目(日付,種別,金額,内容)をスキップする
     with open(FILENAME, "r", encoding="utf-8") as f:
         reader = csv.reader(f)
         next(reader)
+    #データを一行ずつ取り出す
+    #tree.insert()で表に一行追加し、values=rowで一行データをそのまま表示する
         for row in reader:
             tree.insert("", tk.END, values=row)
 
