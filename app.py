@@ -6,9 +6,11 @@ from datetime import datetime
 
 FILENAME = "kakeibo.csv"
 
+#CSVファイルがなければ、新しく作って見出しを書く
+
 def init_file():
-    if not os.path.exists(FILENAME):
-        with open(FILENAME, "w", newline="", encoding="utf-8") as f:
+    if not os.path.exists(FILENAME):    #CSVファイルがなければ実行する
+        with open(FILENAME, "w", newline="", encoding="utf-8") as f:    #"w"は書き込みモード、"utf-8"は日本語対応
             writer = csv.writer(f)
             writer.writerow(["日付", "種別", "金額", "内容"])
 
@@ -17,9 +19,9 @@ def init_file():
 def add_data(kind): #kindは収入や支出などの種類を表す
     
     # amountは「額」のこと 
-    # amount_entryは金額の入力欄
+    # amount_entryは金額の入力欄を追加
     # content(コンテンツ)は「中身」や「内容」のこと
-    # content_entryは内容（メモ）の入力欄
+    # content_entryは内容（メモ）の入力欄を追加
     amount = amount_entry.get()
     content = content_entry.get()
 
@@ -34,12 +36,9 @@ def add_data(kind): #kindは収入や支出などの種類を表す
     #%Yが年、%mが月、%dが日
     date = datetime.now().strftime("%Y-%m-%d")
 
-    #open(..., "a")はデータを後ろに追加する
-    #csv.writer(f)でCSV形式で書き込む準備をする
-    #writer.writerow([...])で1行データを書き込む
-    with open(FILENAME, "a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow([date, kind, amount, content])
+    with open(FILENAME, "a", newline="", encoding="utf-8") as f:    #open(..., "a")はデータを後ろに追加する
+        writer = csv.writer(f)                                      #csv.writer(f)でCSV形式で書き込む準備をする
+        writer.writerow([date, kind, amount, content])              #writer.writerow([...])で1行データを書き込む
 
     #次に入力しやすいように、入力欄を空（削除）する
     amount_entry.delete(0, tk.END)
@@ -55,29 +54,30 @@ def update_list():
     #delete(*)で行を全て削除する
     tree.delete(*tree.get_children())
 
-    #"r"は読み込みモード(read)のこと
     #CSVファイルを読み込みモードで開く
-    #next(reader)で一行目(日付,種別,金額,内容)をスキップする
-    with open(FILENAME, "r", encoding="utf-8") as f:
+
+    with open(FILENAME, "r", encoding="utf-8") as f:    #"r"は読み込みモード(read)のこと
         reader = csv.reader(f)
-        next(reader)
+        next(reader)                                    #next(reader)で一行目(日付,種別,金額,内容)をスキップする
+    
     #データを一行ずつ取り出す
     #tree.insert()で表に一行追加し、values=rowで一行データをそのまま表示する
         for row in reader:
             tree.insert("", tk.END, values=row)
 
+#合計金額を更新する関数
 def update_total():
-    income = 0
-    expense = 0
+    income = 0     #incomeは「収入の合計」
+    expense = 0    #expenseは「支出の合計」
 
     with open(FILENAME, "r", encoding="utf-8") as f:
         reader = csv.reader(f)
         next(reader)
         for row in reader:
-            if row[1] == "収入":
-                income += int(row[2])
+            if row[1] == "収入":         #入力された値が収入か支出か種別する
+                income += int(row[2])   #収入ならば金額を足して、更新する
             else:
-                expense += int(row[2])
+                expense += int(row[2])  #それ以外は支出として足して、更新する
 
     total_label.config(
         text=f"収入合計: {income} 円   支出合計: {expense} 円   残高: {income-expense} 円"
